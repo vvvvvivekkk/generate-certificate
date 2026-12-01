@@ -1,128 +1,159 @@
 # generate-certificate
 
-A fast, editable certificate generator for IgniteXT cohorts and bootcamps — print-quality, clickable links, pixel-perfect theme, zero manual editing in Canva.
+Personal certificate generator for IgniteXT cohorts and bootcamps.
 
-Built around a single HTML template you can either:
+**How you use it:** open `make_certificates.py`, change a few lists at the top, run the file. PDFs for every student land in `output/`.
 
-- **Edit by hand** (the no-install path — just change text in a file, open in Chrome, print to PDF), or
-- **Batch-generate** with a Python script + a CSV of students.
-
-Both paths produce the same editorial cream / cobalt / orange theme.
+That's it. No CSV. No command-line flags. No Canva.
 
 ---
 
 ## Preview
 
-Sharp (real) certificate:
-
 ![Sharp preview](preview_sharp.png)
 
-Blurred (sample / privacy preview) certificate:
+Blurred sample / privacy-preview mode:
 
 ![Blurred preview](preview_blurred.png)
 
 ---
 
-## Two ways to use
+## One-time setup
 
-### Option A — No install (edit a file, print to PDF)
-
-Use `certificate_EDIT_ME.html`. Logo and signatures are embedded, so it's one self-contained file.
-
-1. Copy `certificate_EDIT_ME.html` and rename to e.g. `priya_sharma_cert.html`.
-2. Open in any text editor (VS Code, Notepad, TextEdit).
-3. Find each line marked with `<<<EDIT>>>` and change the text.
-4. Save.
-5. Open in Google Chrome, press `Ctrl+P` / `Cmd+P`.
-6. Choose **Save as PDF** with:
-   - Layout: **Landscape**
-   - Paper: **A4**
-   - Margins: **None**
-   - ✅ **Background graphics** (critical — otherwise the cream + AI/code decorations won't print)
-
-**Fields you can change** (all marked `<<<EDIT>>>` in the file):
-
-| Field              | Example                        |
-|--------------------|--------------------------------|
-| Cohort label       | `Cohort N°01 · 2026`          |
-| Organization       | `IgniteXT Student Community`  |
-| Certificate title  | `Certificate of Completion`   |
-| Intro line         | `This certificate is proudly presented to` |
-| **Student name**   | `Chandana Reddy` (add class `blur` for sample certs) |
-| Course name        | `AI <span class="emph">Engineering</span> Cohort` (wrap one word for the orange italic + underline) |
-| Duration           | `2 — Month Live Program`      |
-| "Conducted by" org | `IgniteXT Student Community`  |
-| Certificate ID     | `IGX-AEC-2026-01`             |
-| Both signatories   | name + role for each          |
-| Completion date    | `22 / 10 / 2026`              |
-
-**Blur the name** (for sample/preview certs): change
-```html
-<div class="name">Chandana Reddy</div>
-```
-to
-```html
-<div class="name blur">Chandana Reddy</div>
-```
-
-**Change the color theme**: edit the CSS variables near the top of `<style>`:
-```css
---cream:    #F5EFE4;
---ink:      #111111;
---cobalt:   #2B4EFF;   /* primary accent */
---orange:   #E85D2F;   /* emphasis accent */
---charcoal: #4A4A48;
-```
-
----
-
-### Option B — Batch generate from CSV
-
-Use `generate.py` + `template.html` + `students.csv`. Produces PDF + PNG per student.
-
-**Install**
 ```bash
+# Python libraries
 pip install weasyprint pillow
 
+# System tools for PDF → PNG rendering
 # macOS:
 brew install poppler pango
 # Ubuntu / Debian:
 sudo apt install poppler-utils libpango-1.0-0 libpangoft2-1.0-0
 ```
 
-**Run one certificate**
-```bash
-python generate.py \
-    --name     "Priya Sharma" \
-    --cert-id  "IGX-AEC-2026-01" \
-    --date     "15/01/2027" \
-    --course   "AI Engineering Cohort" \
-    --emphasis "Engineering" \
-    --duration "2 — Month Live Program" \
-    --cohort   "Cohort N°01 · 2026"
+Clone this repo (or download it), and you're ready.
+
+---
+
+## How to use it
+
+### 1. Open `make_certificates.py` in any editor
+
+The top of the file looks like this (comments trimmed here):
+
+```python
+# ─── Cohort-wide settings (same on every certificate in this run) ───
+COHORT_LABEL   = "Cohort N°01 · 2026"          # small label at top-right
+COURSE_NAME    = "AI Engineering Cohort"        # the course / bootcamp name
+EMPHASIS_WORD  = "Engineering"                   # the one word in orange italic
+DURATION       = "2 — Month Live Program"        # line between cobalt bars
+ORGANIZATION   = "IgniteXT Student Community"
+CERT_TITLE     = "Certificate of Completion"
+
+# ─── Signatures ───
+SIG1_NAME = "Sadgun Raj"
+SIG1_ROLE = "Program Coordinator"
+SIG2_NAME = "Aleti Vivek Reddy"
+SIG2_ROLE = "Co-Founder, IgniteXT"
+
+# ─── Students ───
+STUDENTS = [
+    ("Priya Sharma",    "IGX-AEC-2026-01", "15/01/2027"),
+    ("Rohan Kapoor",    "IGX-AEC-2026-02", "15/01/2027"),
+    ("Aditi Patel",     "IGX-AEC-2026-03", "15/01/2027"),
+    # add more students here, one line each…
+]
 ```
 
-**Run a whole batch** — edit `students.csv` then:
+### 2. Edit the lists
+
+- Change `COHORT_LABEL`, `COURSE_NAME`, `EMPHASIS_WORD`, `DURATION` once — they apply to every certificate in the run.
+- Add / remove entries in `STUDENTS`. Each entry is `("Name", "Cert ID", "Date")`.
+- For a **blurred preview** certificate, add `True` as a 4th element:
+  ```python
+  ("Chandana Reddy", "IGX-AEC-2026-00", "22/10/2026", True)
+  ```
+
+### 3. Run it
+
 ```bash
-python generate.py --csv students.csv
+python make_certificates.py
 ```
 
-Output goes to `./output/<Name>_<CertID>.pdf` and `.png`.
+```
+🎓  Making 3 certificates for: AI Engineering Cohort
 
-**CSV columns** (headers required):
+    1. ✓  Priya Sharma                 → Priya_Sharma_IGX-AEC-2026-01.pdf
+    2. ✓  Rohan Kapoor                 → Rohan_Kapoor_IGX-AEC-2026-02.pdf
+    3. ✓  Aditi Patel                  → Aditi_Patel_IGX-AEC-2026-03.pdf
 
-| Column    | Example                     |
-|-----------|-----------------------------|
-| `name`    | `Priya Sharma`              |
-| `cert_id` | `IGX-AEC-2026-01`           |
-| `date`    | `15/01/2027`                |
-| `course`  | `AI Engineering Cohort`     |
-| `emphasis`| `Engineering`               |
-| `duration`| `2 — Month Live Program`    |
-| `cohort`  | `Cohort N°01 · 2026`        |
-| `blur`    | `true` / `false`            |
+✅  Done.  PDFs saved to:  output/
+```
 
-Proven across course types — same template handles both the AI Engineering Cohort (2-month) and Agentic AI Bootcamp (1-week) with just CSV changes.
+Each student gets a `.pdf` (print-quality) and a `.png` (for WhatsApp / Instagram).
+
+---
+
+## Changing the course or cohort
+
+Same file, same list — just change the cohort-wide values. The design re-applies automatically.
+
+### For a 1-week bootcamp:
+```python
+COHORT_LABEL  = "Bootcamp Batch 03 · 2026"
+COURSE_NAME   = "Agentic AI Bootcamp"
+EMPHASIS_WORD = "Agentic"
+DURATION      = "1 — Week Intensive Program"
+```
+
+### For a workshop:
+```python
+COHORT_LABEL  = "Workshop · Dec 2026"
+COURSE_NAME   = "Prompt Mastery Workshop"
+EMPHASIS_WORD = "Mastery"
+DURATION      = "3 — Day Intensive"
+```
+
+The word in `EMPHASIS_WORD` must appear in `COURSE_NAME` — the script wraps it in orange italic with the hand-drawn underline automatically.
+
+---
+
+## Changing the look
+
+Open `make_certificates.py` and find the CSS color variables near the top of the `TEMPLATE` string:
+
+```css
+:root {
+  --cream:    #F5EFE4;   /* background */
+  --ink:      #111111;   /* main text */
+  --cobalt:   #2B4EFF;   /* primary accent */
+  --orange:   #E85D2F;   /* emphasis accent */
+  --charcoal: #4A4A48;   /* secondary text */
+}
+```
+
+Change any one, re-run, every certificate re-colors.
+
+---
+
+## Changing the logo or signatures
+
+Replace the PNGs in `assets/` (keep the same filenames):
+
+```
+assets/
+├── ignitext_logo.png
+├── sig_sadgun.png
+└── sig_vivek.png
+```
+
+Also update `SIG1_NAME` / `SIG1_ROLE` / `SIG2_NAME` / `SIG2_ROLE` in the editable section of `make_certificates.py` to match.
+
+---
+
+## Bonus: no-install option
+
+If you can't run Python right now, open `certificate_EDIT_ME.html` instead. It's a single file with the logo and signatures embedded. Edit the placeholders in a text editor, open in Chrome, print to PDF (Landscape · A4 · Margins None · ✅ Background graphics).
 
 ---
 
@@ -130,17 +161,16 @@ Proven across course types — same template handles both the AI Engineering Coh
 
 ```
 generate-certificate/
-├── certificate_EDIT_ME.html   ← standalone no-install editable certificate
-├── template.html              ← template used by the Python generator
-├── generate.py                ← batch + single-cert CLI
-├── students.csv               ← example batch input
+├── make_certificates.py       ← THE file you edit and run
 ├── assets/
 │   ├── ignitext_logo.png
 │   ├── sig_sadgun.png
 │   └── sig_vivek.png
-├── preview_sharp.png          ← what a real cert looks like
-├── preview_blurred.png        ← what a sample/preview cert looks like
-└── README.md
+├── certificate_EDIT_ME.html   ← no-install bonus path
+├── preview_sharp.png
+├── preview_blurred.png
+├── README.md
+└── .gitignore
 ```
 
 ---
@@ -175,7 +205,7 @@ Keep a master sheet (Google Sheet / Notion / Airtable) tracking issued IDs so no
   - Italic tech-word watermarks: RAG · LLM · Transformer · Agent
   - Code brackets in all four corners: `{` `}` `</>` `#!/`
   - Scattered cobalt + orange nodes (neural-graph feel)
-- **Course name**: one word is wrapped in `<span class="emph">…</span>`, which gives it the orange italic + hand-drawn cobalt underline (same treatment as the "real" word on the launch poster).
+- **Course name**: the word named in `EMPHASIS_WORD` is wrapped in `<span class="emph">…</span>`, which renders orange italic with a hand-drawn cobalt underline — same treatment as the "real" word on the launch poster.
 
 ---
 
